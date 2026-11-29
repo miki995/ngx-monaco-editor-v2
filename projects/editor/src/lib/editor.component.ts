@@ -1,6 +1,5 @@
-import { ChangeDetectionStrategy, Component, effect, forwardRef, inject, input, NgZone } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, forwardRef, input } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { fromEvent } from 'rxjs';
 import type * as Monaco from 'monaco-editor';
 
 import { BaseEditor } from './base-editor';
@@ -31,7 +30,6 @@ declare const monaco: typeof Monaco;
   }]
 })
 export class EditorComponent extends BaseEditor<Monaco.editor.IStandaloneCodeEditor> implements ControlValueAccessor {
-  private readonly zone = inject(NgZone);
   private _value = '';
   private _disabled = false;
 
@@ -112,13 +110,7 @@ export class EditorComponent extends BaseEditor<Monaco.editor.IStandaloneCodeEdi
     }
 
     const container = this.editorContainer().nativeElement;
-    if (this.insideNg()) {
-      this._editor = monaco.editor.create(container, options);
-    } else {
-      this.zone.runOutsideAngular(() => {
-        this._editor = monaco.editor.create(container, options);
-      });
-    }
+    this._editor = this.createInZone(() => monaco.editor.create(container, options));
 
     if (!options.model) {
       this._editor!.setValue(this._value);
@@ -141,8 +133,7 @@ export class EditorComponent extends BaseEditor<Monaco.editor.IStandaloneCodeEdi
       })
     );
 
-    // refresh layout on resize event.
-    this._windowResizeSubscription = fromEvent(window, 'resize').subscribe(() => this._editor!.layout());
+    this.listenToWindowResize();
     this.onInit.emit(this._editor!);
   }
 }
