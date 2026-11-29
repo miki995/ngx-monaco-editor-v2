@@ -4,6 +4,7 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  NgZone,
   OnDestroy,
   effect,
   inject,
@@ -11,7 +12,7 @@ import {
   output,
   viewChild
 } from '@angular/core';
-import { Subscription } from 'rxjs';
+import { Subscription, fromEvent } from 'rxjs';
 import type * as Monaco from 'monaco-editor';
 
 import { NGX_MONACO_EDITOR_CONFIG, NgxMonacoEditorConfig } from './config';
@@ -31,6 +32,7 @@ export abstract class BaseEditor<TEditor extends Monaco.editor.IEditor = Monaco.
   implements AfterViewInit, OnDestroy {
   protected readonly config = inject<NgxMonacoEditorConfig>(NGX_MONACO_EDITOR_CONFIG);
   protected readonly destroyRef = inject(DestroyRef);
+  protected readonly zone = inject(NgZone);
 
   /** Run monaco creation inside Angular's zone (defaults to outside for performance). */
   readonly insideNg = input(false);
@@ -71,8 +73,8 @@ export abstract class BaseEditor<TEditor extends Monaco.editor.IEditor = Monaco.
           baseUrl = "./assets/monaco/min/vs";
         }
         if (typeof ((<any>window).monaco) === 'object') {
-          this.initMonaco();
           resolve();
+          this.initMonaco();
           return;
         }
         const onGotAmdLoader: any = (require?: any) => {
@@ -86,8 +88,8 @@ export abstract class BaseEditor<TEditor extends Monaco.editor.IEditor = Monaco.
             if (typeof this.config.onMonacoLoad === 'function') {
               this.config.onMonacoLoad();
             }
-            this.initMonaco();
             resolve();
+            this.initMonaco();
           });
         };
 
@@ -131,6 +133,21 @@ export abstract class BaseEditor<TEditor extends Monaco.editor.IEditor = Monaco.
   }
 
   protected abstract initMonaco(): void;
+
+  /** Create the monaco editor, inside or outside Angular's zone depending on `insideNg`. */
+  protected createInZone<T>(factory: () => T): T {
+    if (this.insideNg()) {
+      return factory();
+    }
+    return this.zone.runOutsideAngular(factory);
+  }
+
+  /** Keep the editor layout in sync with the window size without triggering change detection. */
+  protected listenToWindowResize(): void {
+    this._windowResizeSubscription = this.zone.runOutsideAngular(() =>
+      fromEvent(window, 'resize').subscribe(() => this._editor?.layout())
+    );
+  }
 
   /** Tear down the current editor and create a fresh one. */
   protected reinit(): void {

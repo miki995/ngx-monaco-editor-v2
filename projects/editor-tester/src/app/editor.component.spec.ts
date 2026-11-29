@@ -10,16 +10,18 @@ let disposed: { editor: number; models: number; listeners: number };
 let updateOptions: ReturnType<typeof vi.fn>;
 let create: ReturnType<typeof vi.fn>;
 let createDiffEditor: ReturnType<typeof vi.fn>;
+let layoutCalls: number[];
 
 function installMonacoMock() {
   disposed = { editor: 0, models: 0, listeners: 0 };
   updateOptions = vi.fn();
+  layoutCalls = [];
 
   const listener = { dispose: () => { disposed.listeners++; } };
   const fakeEditor = {
     setValue: () => {},
     getValue: () => '',
-    layout: () => {},
+    layout: () => { layoutCalls.push(1); },
     updateOptions,
     onDidChangeModelContent: () => listener,
     onDidBlurEditorWidget: () => listener,
@@ -120,6 +122,14 @@ describe('EditorComponent lifecycle', () => {
     await new Promise(resolve => setTimeout(resolve));
 
     expect(createDiffEditor).not.toHaveBeenCalled();
+  });
+
+  it('stops listening to window resize after destroy', () => {
+    fixture.destroy();
+    layoutCalls.length = 0;
+    window.dispatchEvent(new Event('resize'));
+
+    expect(layoutCalls).toHaveLength(0);
   });
 
   it('setDisabledState updates a live editor immediately', () => {

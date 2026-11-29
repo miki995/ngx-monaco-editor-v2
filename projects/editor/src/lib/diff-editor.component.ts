@@ -1,5 +1,4 @@
-import { ChangeDetectionStrategy, Component, effect, inject, input, NgZone } from '@angular/core';
-import { fromEvent } from 'rxjs';
+import { ChangeDetectionStrategy, Component, effect, input } from '@angular/core';
 import type * as Monaco from 'monaco-editor';
 
 import { BaseEditor } from './base-editor';
@@ -25,8 +24,6 @@ declare const monaco: typeof Monaco;
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class DiffEditorComponent extends BaseEditor<Monaco.editor.IStandaloneDiffEditor> {
-  private readonly zone = inject(NgZone);
-
   readonly options = input<Monaco.editor.IStandaloneDiffEditorConstructionOptions>({});
   readonly originalModel = input<DiffEditorModel>();
   readonly modifiedModel = input<DiffEditorModel>();
@@ -67,21 +64,14 @@ export class DiffEditorComponent extends BaseEditor<Monaco.editor.IStandaloneDif
     const container = this.editorContainer().nativeElement;
     container.innerHTML = '';
 
-    if (this.insideNg()) {
-      this._editor = monaco.editor.createDiffEditor(container, options);
-    } else {
-      this.zone.runOutsideAngular(() => {
-        this._editor = monaco.editor.createDiffEditor(container, options);
-      });
-    }
+    this._editor = this.createInZone(() => monaco.editor.createDiffEditor(container, options));
 
     this._editor!.setModel({
       original: originalModel,
       modified: modifiedModel
     });
 
-    // refresh layout on resize event.
-    this._windowResizeSubscription = fromEvent(window, 'resize').subscribe(() => this._editor!.layout());
+    this.listenToWindowResize();
     this.onInit.emit(this._editor!);
   }
 }

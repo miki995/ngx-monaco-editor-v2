@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { ModuleWithProviders, NgModule, makeEnvironmentProviders } from '@angular/core';
 
 import { NGX_MONACO_EDITOR_CONFIG, NgxMonacoEditorConfig } from './config';
@@ -7,7 +6,6 @@ import { EditorComponent } from './editor.component';
 
 @NgModule({
   imports: [
-    CommonModule,
     EditorComponent,
     DiffEditorComponent
   ],
