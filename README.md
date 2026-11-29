@@ -1,47 +1,79 @@
-# Monaco Editor Component for Angular 2 and above.
+<h1 align="center">ngx-monaco-editor-v2</h1>
 
- - Angular <= 4: v3.x.x
- - Angular 5: v5.x.x
- - Angular 6: v6.x.x
- - Angular 7: v7.x.x
- - Angular 8: v8.x.x
- - Angular 9: v9.x.x
- - Angular 10: v10.x.x 
- - Angular 12: v12.x.x
- - Angular 13: not supported ( best to use 14, otherwise contact author)
- - Angular 14: v14.x.x
- - Angular 15: v15.x.x
- - Angular 16: v16.x.x
-- Angular 17: 17.x.x
-- Angular 18: 18.x.x
-- Angular 19: 19.x.x
-- Angular 20: 20.x.x
-- Angular 21: 21.x.x
-- Angular 22: 22.x.x
+<p align="center">
+  The Monaco Editor (the engine behind VS Code) as a first-class Angular component.<br/>
+  Standalone-ready, typed, and kept up to date with every Angular release.
+</p>
 
-Using this Module you can utilize the Monaco Editor as an Angular Component. Feel free to contribute, raise feature requests and make it better.
+<p align="center">
+  <a href="https://www.npmjs.com/package/ngx-monaco-editor-v2"><img src="https://img.shields.io/npm/v/ngx-monaco-editor-v2?style=flat-square&color=0f766e" alt="npm version"/></a>
+  <a href="https://www.npmjs.com/package/ngx-monaco-editor-v2"><img src="https://img.shields.io/npm/dm/ngx-monaco-editor-v2?style=flat-square&color=0f766e" alt="npm downloads"/></a>
+  <a href="https://github.com/miki995/ngx-monaco-editor-v2/stargazers"><img src="https://img.shields.io/github/stars/miki995/ngx-monaco-editor-v2?style=flat-square&color=0f766e" alt="stars"/></a>
+  <a href="./license"><img src="https://img.shields.io/badge/license-MIT-0f766e?style=flat-square" alt="MIT license"/></a>
+</p>
 
-Supports all the options available in monaco-editor [Monaco Editor Options](https://microsoft.github.io/monaco-editor/docs.html)
+<p align="center">
+  <a href="https://ngx-monaco-editor-v2.surge.sh/"><b>Live demo</b></a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="./CHANGELOG.md">Changelog</a>
+</p>
+
+![Editor preview](img.png)
+
+## Features
+
+- **Editor and diff editor** components with `ngModel` and reactive-forms support
+- **Standalone first**: register once with `provideMonacoEditor()`, or use the NgModule API
+- **Fully typed**: `(onInit)` emits a typed Monaco editor instance
+- **All Monaco options** supported, plus JSON schemas, custom models and themes
+- **Safe lifecycle**: models are disposed on re-init and on destroy
+- **Works in Electron** and with a self-hosted Monaco loader
+- **Tracks Angular releases**: major versions match Angular's (see below)
+
+## Compatibility
+
+| Angular | Package version |
+|---|---|
+| 22 | `22.x.x` |
+| 21 | `21.x.x` |
+| 20 | `20.x.x` |
+| 19 | `19.x.x` |
+| 18 | `18.x.x` |
+| 17 | `17.x.x` |
+| 14 – 16 | `14.x.x` – `16.x.x` |
+| 13 | not supported, use 14 |
+| 12 and older | `12.x.x`, `10.x.x`, `9.x.x`, `8.x.x`, `7.x.x`, `6.x.x`, `5.x.x`, `3.x.x` (Angular ≤ 4) |
+
+Angular 22 requires Node `^22.22.3 || ^24.15.0 || >=26`.
 
 ## What's new in v22
 
-- **Angular 22 support** (TypeScript 6, `zone.js` 0.16). Requires Node `^22.22.3 || ^24.15.0 || >=26`.
-- **Fully typed public API** — `(onInit)` now emits a typed monaco editor instead of `any`.
-- **Memory-leak fix** — monaco models created by the editor/diff-editor are disposed on
-  re-init and on destroy.
-- **`setDisabledState`** now applies to a live editor immediately (e.g. reactive forms).
-- Components migrated to Angular signal inputs/outputs internally — the template API is unchanged.
-- **Breaking:** the `setTheme()` method is no longer monkey-patched onto the editor emitted by
-  `(onInit)`. Use the new `EditorComponent.setTheme(theme)` method, or call
-  `monaco.editor.setTheme(theme)` directly.
+- **Angular 22 support** (TypeScript 6, `zone.js` 0.16).
+- **Fully typed public API**: `(onInit)` now emits a typed Monaco editor instead of `any`.
+- **Memory-leak fix**: Monaco models created by the editor and diff editor are disposed on re-init and on destroy.
+- **`setDisabledState`** now applies to a live editor immediately (for example with reactive forms).
+- Components use Angular signal inputs and outputs internally. The template API is unchanged.
+- **Breaking:** `setTheme()` is no longer added to the editor emitted by `(onInit)`. Use `EditorComponent.setTheme(theme)`, or call `monaco.editor.setTheme(theme)` directly.
 
-See the [CHANGELOG](https://github.com/miki995/ngx-monaco-editor-v2/blob/master/CHANGELOG.md) for the full list.
+See the [CHANGELOG](./CHANGELOG.md) for the full list.
 
-## Demo
+## Quick start
 
-https://ngx-monaco-editor-v2.surge.sh/
+```
+npm install monaco-editor ngx-monaco-editor-v2
+```
 
-![img.png](img.png)
+Copy Monaco's files into your app by adding this to `assets` in `angular.json`:
+
+```json
+{ "glob": "**/*", "input": "node_modules/monaco-editor", "output": "/assets/monaco/" }
+```
+
+Then use the component (details in [Setup](#setup) below):
+
+```html
+<ngx-monaco-editor [options]="editorOptions" [(ngModel)]="code"></ngx-monaco-editor>
+```
 
 ## Setup
 
@@ -174,7 +206,7 @@ Include diff-editor in html with options.(eg: app.component.html)
 ```
 ```typescript
 import { Component } from '@angular/core';
-import { DiffEditorModel } from 'ngx-monaco-editor';
+import { DiffEditorModel } from 'ngx-monaco-editor-v2';
 
 @Component({
   selector: 'app-root',
