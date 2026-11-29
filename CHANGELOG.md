@@ -2,7 +2,12 @@
 
 All notable changes to `ngx-monaco-editor-v2` are documented here.
 
-## 22.0.6 (2026-11-12)
+## 22.0.6 (2026-11-29)
+
+### Changed
+- **Angular 22.3:** built and tested against Angular 22.3.0.
+- **monaco-editor 0.58:** built and tested against monaco-editor 0.58.0. The peer range is
+  now `>=0.56.0 <0.59.0`, so 0.57 and 0.58 no longer trigger peer-dependency warnings.
 
 ### Fixed
 - **Editor created after destroy:** a component destroyed while monaco was still loading
