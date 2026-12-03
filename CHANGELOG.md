@@ -4,10 +4,13 @@ All notable changes to `ngx-monaco-editor-v2` are documented here.
 
 ## Unreleased
 
+### Changed
+- **A reset value stays `null`:** after `reset()` (or any `writeValue(null)`), the form value
+  stays `null` instead of becoming `''`, as with Angular's built-in inputs.
+
 ### Fixed
 - **Form no longer turns dirty by itself:** values written by the form (e.g. on `reset()`) were
-  reported back as user edits. Now only real edits are. After `reset()`, the value also stays
-  `null` instead of becoming `''`.
+  reported back as user edits. Now only real edits are.
 - **Cursor and undo history are kept** when the form writes the value the editor already shows.
 
 ## 22.0.6 (2026-11-29)
