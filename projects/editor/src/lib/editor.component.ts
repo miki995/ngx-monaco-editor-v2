@@ -32,6 +32,8 @@ declare const monaco: typeof Monaco;
 export class EditorComponent extends BaseEditor<Monaco.editor.IStandaloneCodeEditor> implements ControlValueAccessor {
   private _value = '';
   private _disabled = false;
+  /** True while writeValue() updates the editor. */
+  private _writing = false;
 
   readonly options = input<Monaco.editor.IStandaloneEditorConstructionOptions>({});
   readonly model = input<NgxEditorModel>();
@@ -55,8 +57,14 @@ export class EditorComponent extends BaseEditor<Monaco.editor.IStandaloneCodeEdi
     this._value = value || '';
     // Fix for value change while dispose in process.
     setTimeout(() => {
-      if (this._editor && !this.model()) {
-        this._editor.setValue(this._value);
+      // Skip if unchanged: setValue() resets the cursor and undo history.
+      if (this._editor && !this.model() && this._editor.getValue() !== this._value) {
+        this._writing = true;
+        try {
+          this._editor.setValue(this._value);
+        } finally {
+          this._writing = false;
+        }
       }
     });
   }
@@ -118,6 +126,8 @@ export class EditorComponent extends BaseEditor<Monaco.editor.IStandaloneCodeEdi
 
     this._listeners.push(
       this._editor!.onDidChangeModelContent(() => {
+        // Ignore our own writeValue(), or the form turns dirty.
+        if (this._writing) return;
         const value = this._editor!.getValue();
         // value is not propagated to parent when executing outside zone.
         this.zone.run(() => {
