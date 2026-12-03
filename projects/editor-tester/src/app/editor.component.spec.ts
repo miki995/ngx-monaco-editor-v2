@@ -1,5 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, Type, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { FormField, form } from '@angular/forms/signals';
 
 import { DiffEditorComponent } from '../../../editor/src/lib/diff-editor.component';
 import { EditorComponent } from '../../../editor/src/lib/editor.component';
@@ -67,6 +69,24 @@ function installMonacoMock() {
 class HostComponent {
   options: any = {};
   model: any = undefined;
+}
+
+@Component({
+  standalone: true,
+  imports: [EditorComponent, ReactiveFormsModule],
+  template: `<ngx-monaco-editor [formControl]="control"></ngx-monaco-editor>`
+})
+class FormHostComponent {
+  control = new FormControl('text');
+}
+
+@Component({
+  standalone: true,
+  imports: [EditorComponent, FormField],
+  template: `<ngx-monaco-editor [formField]="field"></ngx-monaco-editor>`
+})
+class SignalFormHostComponent {
+  field = form(signal('text'));
 }
 
 @Component({
@@ -215,5 +235,50 @@ describe('EditorComponent value sync', () => {
     await write('same');
 
     expect(setValue).not.toHaveBeenCalled();
+  });
+});
+
+describe('EditorComponent in a form', () => {
+  /** Render a host with a bound editor and wait until the editor exists. */
+  async function render<T>(host: Type<T>): Promise<T> {
+    installMonacoMock();
+    await TestBed.configureTestingModule({
+      imports: [host],
+      providers: [{ provide: NGX_MONACO_EDITOR_CONFIG, useValue: {} }]
+    }).compileComponents();
+    const fixture = TestBed.createComponent(host);
+    fixture.detectChanges();
+    await new Promise(resolve => setTimeout(resolve));
+    return fixture.componentInstance;
+  }
+
+  it('FormControl: is pristine with a null value after reset()', async () => {
+    const { control } = await render(FormHostComponent);
+
+    applyText('edited');
+    expect(control.value).toBe('edited');
+    expect(control.dirty).toBe(true);
+
+    control.reset();
+    await new Promise(resolve => setTimeout(resolve));
+
+    expect(content).toBe('');
+    expect(control.value).toBeNull();
+    expect(control.pristine).toBe(true);
+  });
+
+  it('signal form: is not dirty after reset()', async () => {
+    const { field } = await render(SignalFormHostComponent);
+
+    applyText('edited');
+    expect(field().value()).toBe('edited');
+    expect(field().dirty()).toBe(true);
+
+    field().reset('');
+    await new Promise(resolve => setTimeout(resolve));
+
+    expect(content).toBe('');
+    expect(field().value()).toBe('');
+    expect(field().dirty()).toBe(false);
   });
 });
